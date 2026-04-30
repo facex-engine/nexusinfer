@@ -6,8 +6,8 @@
     .sub{font:400 11px -apple-system,sans-serif;fill:#475569}
     .ratio{font:700 11px 'Consolas',monospace;fill:#15803d}
   </style>
-  <text x="20" y="24" class="ttl">Латентность inference · одинаковые входы (320×320 RGB)</text>
-  <text x="20" y="42" class="sub">Intel i5-11500, 1 поток, model: YOLOv8n FP32 (для ONNX Runtime) / NN2-native (для NexusInfer)</text>
+  <text x="20" y="24" class="ttl">Inference latency · identical inputs (320×320 RGB)</text>
+  <text x="20" y="42" class="sub">Intel i5-11500, 1 thread, model: YOLOv8n FP32 (for ONNX Runtime) / NN2-native (for NexusInfer)</text>
 
   <g>
     <text x="20" y="92" class="lbl">NexusInfer</text>
@@ -36,5 +36,5 @@
     <text x="700" y="221" class="ratio" text-anchor="end" fill="#dc2626">~9.4× slower</text>
   </g>
 
-  <text x="20" y="260" class="sub">Воспроизводимый бенчмарк: <tspan font-family="Consolas,monospace" fill="#0a1929">tools/bench_compare.py</tspan> запускает ONNX Runtime CPU EP и NexusInfer на одних входах.</text>
+  <text x="20" y="260" class="sub">Reproducible benchmark: <tspan font-family="Consolas,monospace" fill="#0a1929">tools/bench_compare.py</tspan> runs ONNX Runtime CPU EP and NexusInfer on the same inputs.</text>
 </svg>

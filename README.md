@@ -1,6 +1,6 @@
 # NexusInfer
 
-> YOLOv8n inference engine на CPU. **159 KB** библиотека, **1.50× быстрее ONNX Runtime**, hand-written AVX-512 GEMM kernels. Без Python, без CUDA.
+> YOLOv8n inference engine on CPU. **159 KB** library, **1.50× faster than ONNX Runtime**, hand-written AVX-512 GEMM kernels. No Python, no CUDA.
 
 [![status](https://img.shields.io/badge/status-production-15803d?style=flat-square)](#)
 [![size](https://img.shields.io/badge/library-159%20KB-1d4ed8?style=flat-square)](#)
@@ -8,39 +8,39 @@
 [![lang](https://img.shields.io/badge/lang-C-475569?style=flat-square)](#)
 [![simd](https://img.shields.io/badge/SIMD-AVX--512%20%2B%20VNNI-7c3aed?style=flat-square)](#)
 
-NexusInfer — это самописный YOLOv8n inference runtime на pure C, с handwritten AVX-512 GEMM ядрами. Не зависит от ONNX Runtime, OpenVINO, NCNN, TFLite. Цель — surveillance-CPU без GPU тянет десятки камер с object detection.
+NexusInfer is a hand-written YOLOv8n inference runtime in pure C, with custom AVX-512 GEMM kernels. It does not depend on ONNX Runtime, OpenVINO, NCNN or TFLite. The goal: a surveillance CPU without a GPU should comfortably run object detection on dozens of cameras.
 
-Часть стека [NexusEye](https://github.com/facex-engine).
+Part of the [NexusEye](https://github.com/facex-engine) stack.
 
 ---
 
-## Optimization journey: 113× speedup от наивного C
+## Optimization journey: 113× speedup over naive C
 
 ![optimization journey](docs/optimization-journey.svg)
 
-Каждый шаг — реальный коммит в репо. Финальный inference latency на YOLOv8n@320×320: **8.1 ms на одно ядро i5-11500**, что даёт 117 FPS single-thread.
+Each step is a real commit in the repo. Final inference latency for YOLOv8n@320×320 is **8.1 ms on a single i5-11500 core**, which translates to 117 FPS single-thread.
 
-## Латентность vs альтернативы
+## Latency vs alternatives
 
 ![latency vs onnx](docs/latency-vs-onnx.svg)
 
-ONNX Runtime — самый сильный mainstream baseline на CPU. NexusInfer обходит его за счёт ручной оптимизации под YOLOv8n архитектуру (специализированный inference graph, packed weights в column-panel format, fused bias+SiLU+residual).
+ONNX Runtime is the strongest mainstream CPU baseline. NexusInfer beats it by hand-tuning specifically for the YOLOv8n graph (specialized inference graph, packed weights in column-panel format, fused bias+SiLU+residual).
 
 ---
 
-## Что внутри
+## What's inside
 
-| Компонент              | Реализация                                                              |
-|------------------------|-------------------------------------------------------------------------|
-| GEMM (FP32)            | 6×32 microkernel, AVX-512, KC blocking, packed weights                  |
-| GEMM (INT8)            | AVX-512 VNNI, `vpdpbusd` u8×s8→s32, 4×8c8 tiling                        |
-| im2col                 | implicit (fused в GEMM), либо parallel explicit                         |
-| Activation             | fused bias + SiLU в GEMM, без промежуточного buffer                     |
-| Pooling / upsample     | AVX-512 maxpool, NEON-ready (port в roadmap Q3'26)                      |
-| Residual               | fused в conv (no separate add)                                          |
-| Weights format         | pre-packed column-panel binary, ~5 MB для YOLOv8n@320                   |
-| Threading              | pthread pool, slice-parallel + intra-op parallelism                     |
-| Runtime SIMD dispatch  | CPUID на init: AVX-512+VNNI / AVX2 / SSE2 fallback                      |
+| Component                | Implementation                                                          |
+|--------------------------|-------------------------------------------------------------------------|
+| GEMM (FP32)              | 6×32 microkernel, AVX-512, KC blocking, packed weights                  |
+| GEMM (INT8)              | AVX-512 VNNI, `vpdpbusd` u8×s8→s32, 4×8c8 tiling                        |
+| im2col                   | implicit (fused into GEMM) or parallel explicit                         |
+| Activation               | fused bias + SiLU into GEMM, no intermediate buffer                     |
+| Pooling / upsample       | AVX-512 maxpool, NEON-ready (port on roadmap Q3'26)                     |
+| Residual                 | fused into conv (no separate add)                                       |
+| Weights format           | pre-packed column-panel binary, ~5 MB for YOLOv8n@320                   |
+| Threading                | pthread pool, slice-parallel + intra-op parallelism                     |
+| Runtime SIMD dispatch    | CPUID at init: AVX-512+VNNI / AVX2 / SSE2 fallback                      |
 
 ---
 
@@ -59,13 +59,13 @@ for (frame = 0; frame < total_frames; frame++) {
 }
 ```
 
-В этой связке **амортизированная стоимость 0.56 ms/кадр** на типичном NVR-потоке = ~70 камер @ 25 fps на одной машине без GPU. Vs наивный pure inference: **14.8× быстрее**.
+In this combined pipeline the **amortized cost is 0.56 ms/frame** on a typical NVR stream = ~70 cameras @ 25 fps on a single GPU-less machine. Vs naive pure inference: **14.8× faster**.
 
 ---
 
 ## Quick start
 
-### Linux x86-64 (готовый бинарник)
+### Linux x86-64 (prebuilt binary)
 
 ```bash
 wget https://github.com/facex-engine/nexusinfer/releases/latest/download/nexusinfer-linux-x64.tar.gz
@@ -79,27 +79,27 @@ cd nexusinfer
 # Benchmark: 2.6 ms (388 FPS) over 50 runs
 ```
 
-### Сборка из исходника
+### Build from source
 
 ```bash
 git clone https://github.com/facex-engine/nexusinfer
 cd nexusinfer
 make CC=gcc       # → libnexusinfer.a (159 KB) + nexusinfer-img CLI
-make export-320   # экспорт YOLOv8n@320 weights (требует Python + ultralytics)
+make export-320   # export YOLOv8n@320 weights (requires Python + ultralytics)
 ```
 
-### Сравнение с ONNX Runtime (своими глазами)
+### Compare with ONNX Runtime yourself
 
 ```bash
 pip install onnxruntime numpy
 python tools/bench_compare.py
-# Запускает ORT и NexusInfer на одних и тех же входах,
-# выводит латентности + delta detections.
+# Runs ORT and NexusInfer on the same inputs,
+# prints latencies + delta detections.
 ```
 
 ---
 
-## Использование как библиотеки
+## Use as a library
 
 ```c
 #include "nn2.h"
@@ -107,7 +107,7 @@ python tools/bench_compare.py
 nn2_ctx* ctx = nn2_create("yolov8n_320.bin", /* threads */ 2);
 if (!ctx) { fprintf(stderr, "load failed\n"); return 1; }
 
-uint8_t* rgb = load_image_rgb(path, &w, &h);     // ваш loader
+uint8_t* rgb = load_image_rgb(path, &w, &h);     // your loader
 Detection dets[100];
 int n = nn2_detect(ctx, rgb, w, h, dets, 100);
 
@@ -120,36 +120,36 @@ for (int i = 0; i < n; i++) {
 nn2_free(ctx);
 ```
 
-Линковка: `gcc your_app.c libnexusinfer.a -lm -lpthread`.
+Linking: `gcc your_app.c libnexusinfer.a -lm -lpthread`.
 
 ---
 
-## Поддерживаемые модели
+## Supported models
 
-| Модель             | Status   | Bench latency (i5-11500) |
+| Model              | Status   | Bench latency (i5-11500) |
 |--------------------|----------|---------------------------|
 | YOLOv8n @ 320×320  | ✓ live   | 8.5 ms (117 FPS)          |
 | YOLOv8n @ 256×256  | ✓ live   | 6.5 ms (154 FPS)          |
 | YOLOv8n @ 640×640  | ✓ live   | ~28 ms                    |
 | NanoDet            | ✓ live   | ~7 ms (320×320)           |
-| YOLOv8s/m/l/x      | планы    | —                         |
-| FaceX (вынесено)   | отдельно | см. [facex](https://github.com/facex-engine/facex)                  |
+| YOLOv8s/m/l/x      | planned  | —                         |
+| FaceX (separate)   | separate | see [facex](https://github.com/facex-engine/facex) |
 
 ---
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
-## Автор
+## Author
 
 **Baurzhan Atynov** ([@bauratynov](https://github.com/bauratynov))
 
-## Часть стека NexusEye
+## Part of the NexusEye stack
 
-| Компонент | Что делает | Размер |
-|-----------|------------|--------|
-| [NexusDecode](https://github.com/facex-engine/nexusdecode) | H.264 декод без FFmpeg | 497 KB |
-| **NexusInfer** *(вы здесь)* | YOLO inference на CPU, замена ONNX Runtime | 159 KB |
+| Component | What it does | Size |
+|-----------|--------------|------|
+| [NexusDecode](https://github.com/facex-engine/nexusdecode) | H.264 decode without FFmpeg | 497 KB |
+| **NexusInfer** *(you are here)* | YOLO inference on CPU, ONNX Runtime replacement | 159 KB |
 | [NexusSense](https://github.com/facex-engine/nexussense) | Compressed-domain analytics | 56 KB |
-| [FaceX](https://github.com/facex-engine/facex) | Face embedding INT8 на CPU | 180 KB |
+| [FaceX](https://github.com/facex-engine/facex) | Face embedding INT8 on CPU | 180 KB |
