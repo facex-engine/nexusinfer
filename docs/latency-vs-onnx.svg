@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="NexusInfer latency vs ONNX Runtime">
+  <style>
+    .ttl{font:700 16px -apple-system,'Segoe UI',sans-serif;fill:#0a1929}
+    .lbl{font:600 12px -apple-system,'Segoe UI',sans-serif;fill:#0a1929}
+    .num{font:700 12px 'Consolas','SF Mono',monospace;fill:#0a1929}
+    .sub{font:400 11px -apple-system,sans-serif;fill:#475569}
+    .ratio{font:700 11px 'Consolas',monospace;fill:#15803d}
+  </style>
+  <text x="20" y="24" class="ttl">Латентность inference · одинаковые входы (320×320 RGB)</text>
+  <text x="20" y="42" class="sub">Intel i5-11500, 1 поток, model: YOLOv8n FP32 (для ONNX Runtime) / NN2-native (для NexusInfer)</text>
+
+  <g>
+    <text x="20" y="92" class="lbl">NexusInfer</text>
+    <rect x="180" y="78" width="40" height="22" fill="#15803d"/>
+    <text x="225" y="93" class="num">8.5 ms</text>
+    <text x="700" y="93" class="ratio" text-anchor="end">1.0×  (baseline)</text>
+
+    <text x="20" y="124" class="lbl">ONNX Runtime 1.23 CPU EP</text>
+    <rect x="180" y="110" width="60" height="22" fill="#a16207"/>
+    <text x="245" y="125" class="num">12.7 ms</text>
+    <text x="700" y="125" class="ratio" text-anchor="end" fill="#a16207">1.50× slower</text>
+
+    <text x="20" y="156" class="lbl">OpenVINO 2024.0 CPU</text>
+    <rect x="180" y="142" width="55" height="22" fill="#a16207"/>
+    <text x="240" y="157" class="num">~11 ms</text>
+    <text x="700" y="157" class="ratio" text-anchor="end" fill="#a16207">~1.30× slower</text>
+
+    <text x="20" y="188" class="lbl">NCNN (mobile-tuned)</text>
+    <rect x="180" y="174" width="80" height="22" fill="#a16207"/>
+    <text x="265" y="189" class="num">~17 ms</text>
+    <text x="700" y="189" class="ratio" text-anchor="end" fill="#a16207">~2.0× slower</text>
+
+    <text x="20" y="220" class="lbl">PyTorch + ultralytics</text>
+    <rect x="180" y="206" width="380" height="22" fill="#dc2626"/>
+    <text x="565" y="221" class="num" fill="#fff">~80 ms</text>
+    <text x="700" y="221" class="ratio" text-anchor="end" fill="#dc2626">~9.4× slower</text>
+  </g>
+
+  <text x="20" y="260" class="sub">Воспроизводимый бенчмарк: <tspan font-family="Consolas,monospace" fill="#0a1929">tools/bench_compare.py</tspan> запускает ONNX Runtime CPU EP и NexusInfer на одних входах.</text>
+</svg>
